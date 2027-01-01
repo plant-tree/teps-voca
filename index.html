@@ -29,6 +29,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #app{max-width:640px;margin:0 auto;height:100%;display:flex;flex-direction:column}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 header{background:var(--main);color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 20px 24px}
+/* 아이폰 상태 표시줄 자리 */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--main);z-index:3}
+.first{padding-top:calc(env(safe-area-inset-top) + 8px)}
 h1{margin:0;font-size:32px;line-height:1.1}
 h2{font-size:18px;margin:28px 0 8px}
 header p{margin:6px 0 0}
@@ -1278,9 +1281,8 @@ function home(){
 }
 const seg=(k,cur)=>`<div class="seg" style="margin-top:16px">${[['all','전체'],...Object.entries(PARTS)].map(([a,b])=>`<button data-${k}="${a}" aria-pressed="${a==cur}">${b}</button>`).join('')}</div>`;
 function vToday(){
-  let tot=0,dn=0,un=0;
   const h=Object.entries(PARTS).map(([p,nm])=>{
-    const x=day(p),n=x.q.length,a=x.q.filter(i=>i in x.a).length,u=unk(today(),p).length;tot+=n;dn+=a;un+=u;
+    const x=day(p),n=x.q.length,a=x.q.filter(i=>i in x.a).length,u=unk(today(),p).length;
     const ws=all.filter(w=>partOf(w[0])==p),k=ws.filter(w=>S.w[w[0]]?.[0]==2).length,l=ws.filter(w=>S.w[w[0]]?.[0]==1).length;
     return `<section class="part"><div><strong>${nm}</strong><span class="n">${a} / ${n}</span></div>
     <div class="bar" aria-hidden="true"><i style="width:${n?a/n*100:0}%"></i></div>
@@ -1288,7 +1290,7 @@ function vToday(){
     <div class="row">${!n?'<span class="s">오늘 볼 단어가 없어요.</span>':a<n?`<button class="p" data-go="${p}">${a?'이어서 체크':'체크 시작'}</button>`:'<button class="g" disabled>오늘 체크 끝</button>'}
     ${u?`<button class="g" data-deck="${today()}|${p}">몰라요 ${u}개 외우기</button>`:''}</div></section>`}).join('');
   save();
-  return `<header><h1>${dn&&dn==tot?'오늘 체크를 다 했어요':`오늘 ${tot-dn}개 남았어요`}</h1><p>${nice(today())}, 지금까지 몰라요 ${un}개</p></header><div class="pad">${h}</div>`;
+  return `<div class="pad first">${h}</div>`;
 }
 function vBook(){
   const ds=Object.keys(S.d).sort().reverse().map(k=>[k,(hp=='all'?Object.keys(PARTS):[hp]).reduce((s,p)=>s+unk(k,p).length,0)]).filter(x=>x[1]);

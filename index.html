@@ -31,7 +31,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 header{background:var(--main);color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 20px 24px}
 /* 아이폰 상태 표시줄 자리 */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--main);z-index:3}
-.first{padding-top:calc(env(safe-area-inset-top) + 8px)}
+.big{padding-bottom:28px}.big h1{font-size:36px;line-height:1.2}
 h1{margin:0;font-size:32px;line-height:1.1}
 h2{font-size:18px;margin:28px 0 8px}
 header p{margin:6px 0 0}
@@ -83,6 +83,8 @@ label{display:block;margin:12px 0 4px;font-weight:500}
 .day{width:100%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;min-height:60px;text-align:left}
 .day b{color:var(--maint);font-size:20px}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 80px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:9;width:max-content;max-width:88vw}
+/* 아이폰 홈 화면 앱: 아래쪽 빈 공간 없이 화면을 꽉 채움 */
+@media(display-mode:standalone){html,body,#app{height:100vh}.study{bottom:auto;height:100vh}}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important}}
 </style>
 </head>
@@ -1290,7 +1292,9 @@ function vToday(){
     <div class="row">${!n?'<span class="s">오늘 볼 단어가 없어요.</span>':a<n?`<button class="p" data-go="${p}">${a?'이어서 체크':'체크 시작'}</button>`:'<button class="g" disabled>오늘 체크 끝</button>'}
     ${u?`<button class="g" data-deck="${today()}|${p}">몰라요 ${u}개 외우기</button>`:''}</div></section>`}).join('');
   save();
-  return `<div class="pad first">${h}</div>`;
+  /* 제목: 지금 하는 파트의 개수. 끝나면 다음 파트로 */
+  const left=Object.keys(PARTS).map(p=>[p,S.d[today()][p]]).filter(([,x])=>x.q.some(i=>!(i in x.a))),c=left.find(([p])=>p==S.lp)||left[0];
+  return `<header class="big"><h1>${c?`오늘 ${PARTS[c[0]]} ${c[1].q.filter(i=>i in c[1].a).length}/${c[1].q.length}개<br>학습했어요`:'오늘 목표를<br>다 했어요'}</h1></header><div class="pad">${h}</div>`;
 }
 function vBook(){
   const ds=Object.keys(S.d).sort().reverse().map(k=>[k,(hp=='all'?Object.keys(PARTS):[hp]).reduce((s,p)=>s+unk(k,p).length,0)]).filter(x=>x[1]);
@@ -1316,13 +1320,14 @@ function vSet(){return `<header><h1>설정</h1></header><div class="pad">
   <label for="back">백업 코드 붙여넣기</label><textarea id="back" rows="3" autocapitalize="off" spellcheck="false"></textarea>
   <button class="g" id="restore" style="width:100%;margin-top:8px">이 코드로 되돌리기</button>
   <h2>처음부터 다시 하기</h2><p class="s">체크 기록과 날짜별 단어장을 모두 지워요. 직접 추가한 단어는 남아요.</p>
-  <button class="no" id="reset" style="width:100%">학습 기록 초기화</button></div>`}
+  <button class="no" id="reset" style="width:100%">학습 기록 초기화</button>
+  <h2>앱 버전</h2><p class="s">지금 버전: 270102_0114</p><button class="g" id="update" style="width:100%">새 버전 불러오기</button></div>`}
 
 /* ---------- 1세트: 체크 ---------- */
 let cur=null,started='';
 const mean=m=>m.split(/ \/ /).map(s=>`<span>${esc(s)}</span>`).join('');
 const card=x=>`<div class="q"><div class="w ${x[1].length>16?'long':''}">${esc(x[1])}</div>${x[3]?`<div class="ipa">${esc(x[3])}</div>`:''}</div><button class="sheet on" data-sheet aria-label="뜻 보기"><span class="m">${mean(x[2])}</span></button>`;
-function openCheck(p){cur=p;started=today();$('#study').hidden=false;check()}
+function openCheck(p){cur=p;S.lp=p;started=today();$('#study').hidden=false;check()}
 function close(){cur=null;$('#study').hidden=true;$('#study').innerHTML='';home()}
 const top=(mid,right='')=>`<div class="top"><button data-close>닫기</button><b>${mid}</b>${right||'<span style="width:60px"></span>'}</div>`;
 function check(){
@@ -1386,6 +1391,7 @@ document.addEventListener('click',e=>{
   else if(d.limit){S.limit=+d.limit;for(const p in PARTS)day(p);save();home()}
   else if(d.del){if(!('sure'in d)){d.sure='';b.textContent='정말 삭제';return}S.own=S.own.filter(x=>x[0]!=d.del);delete S.w[d.del];index();save();home()}
   else if(b.id=='copy'){const c=JSON.stringify(S);navigator.clipboard?.writeText(c).then(()=>toast('복사했어요. 메모 앱에 붙여 두세요.')).catch(()=>{$('#back').value=c;$('#back').select();toast('아래 칸의 코드를 직접 복사해 주세요.')})}
+  else if(b.id=='update'){b.textContent='불러오는 중…';fetch(location.href,{cache:'reload'}).then(r=>{if(!r.ok)throw 0;location.reload()}).catch(()=>{b.textContent='새 버전 불러오기';toast('인터넷 연결을 확인하고 다시 눌러주세요.')})}
   else if(b.id=='reset'){if(!('sure'in d)){d.sure='';b.textContent='되살릴 수 없어요. 한 번 더 누르면 지워요';return}
     S.w={};S.d={};for(const x of S.own)S.w[x[0]]=[1,0,today()];boost();save();home();toast('학습 기록을 초기화했어요.')}
   else if(b.id=='restore'){let o;try{o=JSON.parse($('#back').value)}catch(x){}

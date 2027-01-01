@@ -1312,19 +1312,21 @@ function vSet(){return `<header><h1>설정</h1></header><div class="pad">
   <h2>기록 백업</h2><p class="s">기록은 이 기기의 이 앱에만 저장돼요. 가끔 백업 코드를 복사해 메모 앱에 붙여 두세요.</p>
   <button class="g" id="copy" style="width:100%">백업 코드 복사</button>
   <label for="back">백업 코드 붙여넣기</label><textarea id="back" rows="3" autocapitalize="off" spellcheck="false"></textarea>
-  <button class="g" id="restore" style="width:100%;margin-top:8px">이 코드로 되돌리기</button></div>`}
+  <button class="g" id="restore" style="width:100%;margin-top:8px">이 코드로 되돌리기</button>
+  <h2>처음부터 다시 하기</h2><p class="s">체크 기록과 날짜별 단어장을 모두 지워요. 직접 추가한 단어는 남아요.</p>
+  <button class="no" id="reset" style="width:100%">학습 기록 초기화</button></div>`}
 
 /* ---------- 1세트: 체크 ---------- */
-let cur=null,hist=[],started='';
+let cur=null,started='';
 const mean=m=>m.split(/ \/ /).map(s=>`<span>${esc(s)}</span>`).join('');
 const card=x=>`<div class="q"><div class="w ${x[1].length>16?'long':''}">${esc(x[1])}</div>${x[3]?`<div class="ipa">${esc(x[3])}</div>`:''}</div><button class="sheet on" data-sheet aria-label="뜻 보기"><span class="m">${mean(x[2])}</span></button>`;
-function openCheck(p){cur=p;hist=[];started=today();$('#study').hidden=false;check()}
+function openCheck(p){cur=p;started=today();$('#study').hidden=false;check()}
 function close(){cur=null;$('#study').hidden=true;$('#study').innerHTML='';home()}
 const top=(mid,right='')=>`<div class="top"><button data-close>닫기</button><b>${mid}</b>${right||'<span style="width:60px"></span>'}</div>`;
 function check(){
-  if(started!=today()){toast('날짜가 바뀌어 오늘 분량을 새로 열었어요.');started=today();hist=[];tidy()}
+  if(started!=today()){toast('날짜가 바뀌어 오늘 분량을 새로 열었어요.');started=today();tidy()}
   const x=day(cur),a=x.q.filter(i=>i in x.a).length,id=x.q.find(i=>!(i in x.a)),el=$('#study');save();
-  const undo=`<button data-undo ${hist.length?'':'disabled style="opacity:.35"'}>되돌리기</button>`;
+  const undo=`<button data-undo ${x.h?.length?'':'disabled style="opacity:.35"'}>이전 단어</button>`;
   if(!id){const u=unk(today(),cur).length;
     el.innerHTML=top(PARTS[cur],undo)+`<div class="body"><div class="end"><p>${PARTS[cur]} ${a}개를 다 체크했어요.</p><b>${u}</b><p>몰라요를 누른 단어</p></div><div class="two" style="${u?'':'grid-template-columns:1fr'}">${u?`<button class="p" data-deck="${today()}|${cur}">몰라요만 외우기</button>`:''}<button class="g" data-close>처음으로</button></div></div>`;return}
   const w=by[id],head=top(`${PARTS[cur]} ${a+1} / ${x.q.length}`,undo);
@@ -1340,8 +1342,9 @@ function options(w){
   for(const pass of[z=>last(z[2])==last(w[2])&&partOf(z[0])==partOf(w[0]),z=>last(z[2])==last(w[2]),()=>true])for(const z of c)if(out.length<3&&!seen.has(z[2])&&pass(z)){out.push(z);seen.add(z[2])}
   return shuffle(out.concat([w]));
 }
-function answer(ok){const id=$('#study').dataset.id,t=started,x=S.d[t][cur];if(id in x.a)return;hist.push([id,S.w[id]?S.w[id].slice():null]);S.w[id]=next(S.w[id],ok);x.a[id]=ok?1:0;save()}
-function undo(){const h=hist.pop();if(!h)return;const x=S.d[started]?.[cur];if(!x?.a)return check();delete x.a[h[0]];if(h[1])S.w[h[0]]=h[1];else delete S.w[h[0]];x.q=x.q.filter(i=>i!=h[0]);const n=x.q.filter(i=>i in x.a).length;x.q.splice(n,0,h[0]);save();check()}
+function answer(ok){const id=$('#study').dataset.id,t=started,x=S.d[t][cur];if(id in x.a)return;(x.h??=[]).push([id,S.w[id]?S.w[id].slice():null]);S.w[id]=next(S.w[id],ok);x.a[id]=ok?1:0;save()}
+/* 이전 단어로: 체크를 취소하고 그 단어를 다시 보여줌. 앱을 닫았다 열어도 그날 안에는 가능 */
+function undo(){const x=S.d[started]?.[cur];if(!x?.a)return check();let h;do h=x.h?.pop();while(h&&!by[h[0]]);if(!h)return check();delete x.a[h[0]];if(h[1])S.w[h[0]]=h[1];else delete S.w[h[0]];x.q=x.q.filter(i=>i!=h[0]);const n=x.q.filter(i=>i in x.a).length;x.q.splice(n,0,h[0]);save();check()}
 
 /* ---------- 2세트: 몰라요만 넘기며 외우기 ---------- */
 let dk=null;
@@ -1381,6 +1384,8 @@ document.addEventListener('click',e=>{
   else if(d.limit){S.limit=+d.limit;for(const p in PARTS)day(p);save();home()}
   else if(d.del){if(!('sure'in d)){d.sure='';b.textContent='정말 삭제';return}S.own=S.own.filter(x=>x[0]!=d.del);delete S.w[d.del];index();save();home()}
   else if(b.id=='copy'){const c=JSON.stringify(S);navigator.clipboard?.writeText(c).then(()=>toast('복사했어요. 메모 앱에 붙여 두세요.')).catch(()=>{$('#back').value=c;$('#back').select();toast('아래 칸의 코드를 직접 복사해 주세요.')})}
+  else if(b.id=='reset'){if(!('sure'in d)){d.sure='';b.textContent='되살릴 수 없어요. 한 번 더 누르면 지워요';return}
+    S.w={};S.d={};for(const x of S.own)S.w[x[0]]=[1,0,today()];boost();save();home();toast('학습 기록을 초기화했어요.')}
   else if(b.id=='restore'){let o;try{o=JSON.parse($('#back').value)}catch(x){}
     if(!valid(o))return toast('백업 코드가 아니에요. 전체를 붙여넣었는지 확인해 주세요.');
     if(!('sure'in d)){d.sure='';b.textContent='지금 기록을 덮어써요. 한 번 더 누르면 되돌려요';return}

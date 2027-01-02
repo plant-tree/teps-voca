@@ -1268,7 +1268,7 @@ const unk=(k,p)=>{const x=S.d[k]?.[p];return !x?[]:(x.u||x.q.filter(i=>x.a[i]===
 function next(w,ok){
   if(!ok)return[1,0,plus(1)];
   if(!w)return[2,0,plus(7)];
-  if(w[0]==1)return w[1]>=2?[2,0,plus(7)]:[1,w[1]+1,plus(1)];
+  if(w[0]==1)return w[1]>=1?[2,0,plus(7)]:[1,w[1]+1,plus(1)];
   const s=Math.min(w[1]+1,2);return[2,s,plus(GAP[s])];
 }
 
@@ -1302,7 +1302,7 @@ function vBook(){
   ${ds.map(([k,n])=>`<button class="day" data-deck="${k}|${hp}"><span>${k==today()?'오늘, ':''}${nice(k)}</span><b>${n}개</b></button>`).join('')||'<p>아직 비어 있어요. 체크할 때 "몰라요"를 누른 단어가 여기에 모여요.</p>'}</div>`;
 }
 function vList(){return `<header><h1>전체 단어</h1><p>${all.length}개</p></header><div class="pad"><label for="find">단어나 뜻 찾기</label><input type="search" id="find" value="${esc(find)}" autocapitalize="off" autocomplete="off">${seg('fp',fp)}<div id="rows"></div></div>`}
-const stat=id=>{const w=S.w[id];return !w?'새 단어':w[0]==1?`외우는 중 ${w[1]}/3일`:`아는 단어, ${+w[2].slice(5,7)}/${+w[2].slice(8)} 퀴즈`};
+const stat=id=>{const w=S.w[id];return !w?'새 단어':w[0]==1?`외우는 중 ${Math.min(w[1],1)}/2일`:`아는 단어, ${+w[2].slice(5,7)}/${+w[2].slice(8)} 퀴즈`};
 function rows(){
   const f=find.trim().toLowerCase(),r=all.filter(x=>(fp=='all'||partOf(x[0])==fp)&&(!f||(x[1]+' '+x[2]).toLowerCase().includes(f)));
   $('#rows').innerHTML=r.slice(0,more).map(x=>li(x,stat(x[0])+(x[0][0]=='u'?', 직접 추가':''))).join('')+(r.length>more?`<button class="g" id="more" style="width:100%;margin-top:14px">더 보기 (${r.length-more}개 남음)</button>`:r.length?'':'<p>찾는 단어가 없어요.</p>');
@@ -1321,7 +1321,7 @@ function vSet(){return `<header><h1>설정</h1></header><div class="pad">
   <button class="g" id="restore" style="width:100%;margin-top:8px">이 코드로 되돌리기</button>
   <h2>처음부터 다시 하기</h2><p class="s">체크 기록과 날짜별 단어장을 모두 지워요. 직접 추가한 단어는 남아요.</p>
   <button class="no" id="reset" style="width:100%">학습 기록 초기화</button>
-  <h2>앱 버전</h2><p class="s">지금 버전: 270102_0114</p><button class="g" id="update" style="width:100%">새 버전 불러오기</button></div>`}
+  <h2>앱 버전</h2><p class="s">지금 버전: 270102_1239</p><button class="g" id="update" style="width:100%">새 버전 불러오기</button></div>`}
 
 /* ---------- 1세트: 체크 ---------- */
 let cur=null,started='';

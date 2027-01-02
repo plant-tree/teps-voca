@@ -68,9 +68,6 @@ label{display:block;margin:12px 0 4px;font-weight:500}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;flex:none}
 .two button{min-height:60px;font-size:18px;font-weight:700}
 .no{border:2px solid var(--maint);color:var(--maint)}.yes{background:var(--ink);color:var(--bg)}
-.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:20px;min-height:0;scrollbar-width:none}
-.deck::-webkit-scrollbar{display:none}
-.deck .card{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
 .li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);border-bottom:1px solid var(--line);min-height:60px}
 .li>div{padding:10px 8px 10px 0;align-self:center}.li .w{font-size:18px}
 .li button{position:relative;text-align:left;padding:10px;border-radius:0;font-size:15px;line-height:1.4;overflow:hidden}
@@ -1278,13 +1275,13 @@ function home(){
 const seg=(k,cur)=>`<div class="seg" style="margin-top:16px">${[['all','전체'],...Object.entries(PARTS)].map(([a,b])=>`<button data-${k}="${a}" aria-pressed="${a==cur}">${b}</button>`).join('')}</div>`;
 function vToday(){
   const h=Object.entries(PARTS).map(([p,nm])=>{
-    const x=day(p),n=x.q.length,a=x.q.filter(i=>i in x.a).length,u=unk(today(),p).length;
+    const x=day(p),n=x.q.length,a=x.q.filter(i=>i in x.a).length,u=unk(today(),p).length,m=u&&remain(today(),p);
     const ws=all.filter(w=>partOf(w[0])==p),k=ws.filter(w=>S.w[w[0]]?.[0]==2).length,l=ws.filter(w=>S.w[w[0]]?.[0]==1).length;
     return `<section class="part"><div><strong>${nm}</strong><span class="n">${a} / ${n}</span></div>
     <div class="bar" aria-hidden="true"><i style="width:${n?a/n*100:0}%"></i></div>
     <div class="s">전체 ${ws.length}개 중 아는 단어 ${k}, 외우는 중 ${l}</div>
     <div class="row">${k==ws.length?`<button class="p" data-again="${p}">${nm} 한 바퀴 끝! 처음부터 다시</button>`:!n?'<span class="s">오늘 볼 단어가 없어요.</span>':a<n?`<button class="p" data-go="${p}">${a?'이어서 체크':'체크 시작'}</button>`:'<button class="g" disabled>오늘 체크 끝</button>'}
-    ${u?`<button class="g" data-deck="${today()}|${p}">몰라요 ${u}개 외우기</button>`:''}</div></section>`}).join('');
+    ${u?`<button class="g" data-deck="${today()}|${p}">${m?`몰라요 ${m}개 외우기`:`다 외웠어요, ${u}개 다시`}</button>`:''}</div></section>`}).join('');
   save();
   /* 제목: 지금 하는 파트의 개수. 끝나면 다음 파트로 */
   const left=Object.keys(PARTS).map(p=>[p,S.d[today()][p]]).filter(([,x])=>x.q.some(i=>!(i in x.a))),c=left.find(([p])=>p==S.lp)||left[0];
@@ -1315,14 +1312,14 @@ function vSet(){return `<header><h1>설정</h1></header><div class="pad">
   <button class="g" id="restore" style="width:100%;margin-top:8px">이 코드로 되돌리기</button>
   <h2>처음부터 다시 하기</h2><p class="s">체크 기록과 날짜별 단어장을 모두 지워요. 직접 추가한 단어는 남아요.</p>
   <button class="no" id="reset" style="width:100%">학습 기록 초기화</button>
-  <h2>앱 버전</h2><p class="s">지금 버전: 270102_1321</p><button class="g" id="update" style="width:100%">새 버전 불러오기</button></div>`}
+  <h2>앱 버전</h2><p class="s">지금 버전: 270102_1328</p><button class="g" id="update" style="width:100%">새 버전 불러오기</button></div>`}
 
 /* ---------- 1세트: 체크 ---------- */
 let cur=null,started='';
 const mean=m=>m.split(/ \/ /).map(s=>`<span>${esc(s)}</span>`).join('');
 const card=x=>`<div class="q"><div class="w ${x[1].length>16?'long':''}">${esc(x[1])}</div>${x[3]?`<div class="ipa">${esc(x[3])}</div>`:''}</div><button class="sheet on" data-sheet aria-label="뜻 보기"><span class="m">${mean(x[2])}</span></button>`;
 function openCheck(p){cur=p;S.lp=p;started=today();$('#study').hidden=false;check()}
-function close(){const d=$('#deck');if(d&&dk){clearTimeout(pt);keep(Math.min(at(d),dk.ids.length-1))}dk=null;cur=null;$('#study').hidden=true;$('#study').innerHTML='';home()}
+function close(){dk=null;cur=null;$('#study').hidden=true;$('#study').innerHTML='';home()}
 const top=(mid,right='')=>`<div class="top"><button data-close>닫기</button><b>${mid}</b>${right||'<span style="width:60px"></span>'}</div>`;
 function check(){
   if(started!=today()){toast('날짜가 바뀌어 오늘 분량을 새로 열었어요.');started=today();tidy()}
@@ -1337,25 +1334,35 @@ function answer(ok){const id=$('#study').dataset.id,t=started,x=S.d[t][cur];if(i
 /* 이전 단어로: 체크를 취소하고 그 단어를 다시 보여줌. 앱을 닫았다 열어도 그날 안에는 가능 */
 function undo(){const x=S.d[started]?.[cur];if(!x?.a)return check();let h;do h=x.h?.pop();while(h&&!by[h[0]]);if(!h)return check();delete x.a[h[0]];if(h[1])S.w[h[0]]=h[1];else delete S.w[h[0]];x.q=x.q.filter(i=>i!=h[0]);const n=x.q.filter(i=>i in x.a).length;x.q.splice(n,0,h[0]);save();check()}
 
-/* ---------- 2세트: 몰라요만 넘기며 외우기 ---------- */
-/* S.pos={"날짜|파트":{o:[순서],i:보던 단어}} : 닫았다 열어도 섞은 순서와 위치를 이어감 */
-let dk=null,pt;
-function openDeck(k,p){
-  const key=k+'|'+p,ids=(p=='all'?Object.keys(PARTS):[p]).flatMap(q=>unk(k,q)),old=S.pos?.[key],has=new Set(ids);
-  const o=(old?.o||[]).filter(i=>has.has(i)),seen=new Set(o);
-  dk={key,ids:o.concat(ids.filter(i=>!seen.has(i))),title:nice(k).replace(/ \(.*/,'')+(p=='all'?'':' '+PARTS[p])};
-  cur=null;$('#study').hidden=false;deck(Math.max(0,dk.ids.indexOf(old?.i)))}
-function keep(i){if(!dk)return;const P=S.pos||{};delete P[dk.key];P[dk.key]={o:dk.ids,i:dk.ids[i]};
-  for(const k of Object.keys(P).slice(0,-20))delete P[k];S.pos=P;save()}
-function deck(i=0){
-  $('#study').innerHTML=top(dk.title,'<button data-mix>섞기</button>')+`<div class="body"><div class="s" id="pos" style="text-align:center;padding-bottom:8px">${i+1} / ${dk.ids.length}</div><div class="deck" id="deck" tabindex="0" aria-label="단어 카드">${dk.ids.map(i=>`<div class="card">${card(by[i])}</div>`).join('')}</div><div class="two"><button class="g" data-step="-1">이전</button><button class="p" data-step="1">다음</button></div></div>`;
-  const d=$('#deck');d.scrollLeft=i*(d.clientWidth+20);
-  d.addEventListener('scroll',()=>{const n=Math.min(at(d),dk.ids.length-1);$('#pos').textContent=`${n+1} / ${dk.ids.length}`;clearTimeout(pt);pt=setTimeout(()=>{if(d.isConnected)keep(n)},250)},{passive:true});
+/* ---------- 2세트: 몰라요만 반복해서 외우기 ---------- */
+/* S.pos={"날짜|파트":{r:몇 번째,all:[전체],q:[이번 회독],a:{번호:1 알아요|0 몰라요},h:[누른 순서]}}
+   여기서 누른 알아요/몰라요는 그날 외우기에만 쓰고, 내일 나올 단어(S.w)와 날짜별 단어장은 바꾸지 않음 */
+let dk=null;
+const deckIds=(k,p)=>(p=='all'?Object.keys(PARTS):[p]).flatMap(q=>unk(k,q));
+function session(k,p){
+  const key=k+'|'+p,ids=deckIds(k,p),has=new Set(ids),s=S.pos?.[key];
+  if(!s?.q)return{r:1,all:ids,q:shuffle(ids.slice()),a:{},h:[]};
+  const seen=new Set(s.all),add=ids.filter(i=>!seen.has(i)),ok=i=>has.has(i);
+  return{r:s.r,all:s.all.filter(ok).concat(add),q:s.q.filter(ok).concat(add),a:s.a,h:s.h.filter(ok)};
 }
-const at=d=>Math.round(d.scrollLeft/(d.clientWidth+20));
-function step(n){const d=$('#deck'),i=at(d)+n;
-  if(i>=dk.ids.length){d.querySelectorAll('.sheet').forEach(s=>s.classList.add('on'));d.scrollTo({left:0});toast('처음부터 다시 볼게요.');return}
-  if(i>=0)d.scrollTo({left:i*(d.clientWidth+20),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+/* 이번 회독에서 아직 안 봤거나 몰라요인 단어 수 */
+const remain=(k,p)=>{const s=session(k,p);return s.q.filter(i=>s.a[i]!==1).length};
+function keep(){const P=S.pos??={};delete P[dk.key];P[dk.key]=dk.s;for(const k of Object.keys(P).slice(0,-20))delete P[k];save()}
+function openDeck(k,p){
+  dk={key:k+'|'+p,s:session(k,p),title:nice(k).replace(/ \(.*/,'')+(p=='all'?'':' '+PARTS[p])};
+  const s=dk.s;if(s.q.every(i=>s.a[i]===1))round(s.all,1);
+  cur=null;$('#study').hidden=false;deck()}
+function round(ids,r){Object.assign(dk.s,{r,q:shuffle(ids.slice()),a:{},h:[]})}
+function deck(){
+  keep();
+  const s=dk.s,id=s.q.find(i=>!(i in s.a)),el=$('#study'),head=top(dk.title,`<button data-undo ${s.h.length?'':'disabled style="opacity:.35"'}>이전 단어</button>`);
+  if(!id){const n=s.q.filter(i=>s.a[i]===0).length;
+    el.innerHTML=head+`<div class="body"><div class="end"><p>${n?`${s.r}회독 끝! 아직 모르는 단어`:`${s.r}회독 만에 다 외웠어요`}</p><b>${n||s.all.length}</b>${n?'':'<p>개 모두 알아요</p>'}</div><div class="two">${n?`<button class="g" data-close>그만하기</button><button class="p" data-round>${n}개만 다시</button>`:'<button class="g" data-full>전부 다시</button><button class="p" data-close>처음으로</button>'}</div></div>`;return}
+  el.innerHTML=head+`<div class="body"><div class="s" id="pos" style="text-align:center;padding-bottom:8px">${s.r}회독 ${s.q.filter(i=>i in s.a).length+1} / ${s.q.length}</div><div class="card">${card(by[id])}</div><div class="two"><button class="yes" data-ans="1">알아요</button><button class="no" data-ans="0">몰라요</button></div></div>`;
+  el.dataset.id=id;
+}
+function mark(ok){const s=dk.s,id=$('#study').dataset.id;if(id in s.a)return;s.a[id]=ok?1:0;s.h.push(id);deck()}
+function back(){const s=dk.s,id=s.h.pop();if(id){delete s.a[id];s.q=s.q.filter(i=>i!=id);s.q.splice(s.q.filter(i=>i in s.a).length,0,id)}deck()}
 
 /* ---------- 입력 ---------- */
 document.addEventListener('click',e=>{
@@ -1367,11 +1374,12 @@ document.addEventListener('click',e=>{
   /* 한 바퀴 끝난 파트만 새 단어로 되돌림. 날짜별 단어장은 남김 */
   else if(d.again){if(!('sure'in d)){d.sure='';b.textContent='한 번 더 누르면 처음부터 시작해요';return}
     for(const x of all)if(partOf(x[0])==d.again)delete S.w[x[0]];if(S.d[today()])delete S.d[today()][d.again];boost();save();home()}
-  else if('undo'in d)undo();
+  else if('undo'in d)dk?back():undo();
+  else if('round'in d){round(dk.s.q.filter(i=>dk.s.a[i]===0),dk.s.r+1);deck()}
+  else if('full'in d){round(dk.s.all,1);deck()}
   else if('sheet'in d||'peek'in d)b.classList.toggle('on');
+  else if(d.ans&&dk)mark(d.ans=='1');
   else if(d.ans){answer(d.ans=='1');check()}
-  else if('mix'in d){clearTimeout(pt);shuffle(dk.ids);deck();keep(0);toast('순서를 섞고 처음부터 시작해요.')}
-  else if(d.step)step(+d.step);
   else if(d.hp){hp=d.hp;home()}
   else if(d.fp){fp=d.fp;more=60;home()}
   else if(b.id=='more'){more+=60;rows()}
@@ -1392,7 +1400,6 @@ document.addEventListener('submit',e=>{e.preventDefault();const w=$('#aw').value
   const x=S.d[today()]?.[p],i=x?x.q.findIndex(q=>!(q in x.a)):-1,full=x&&i<0&&x.q.length>=S.limit;if(x&&i>=0)x.q.splice(i,0,id);day(p);save();home();$('#ap').value=p;toast(full?'추가했어요. 내일 체크부터 나와요.':'추가했어요. 오늘 체크에 바로 나와요.')});
 document.addEventListener('input',e=>{if(e.target.id=='find'){find=e.target.value;more=60;rows()}});
 document.addEventListener('keydown',e=>{if($('#study').hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;
-  if(dk&&$('#deck')&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();step(e.key=='ArrowRight'?1:-1)}
   if(e.key=='Escape')close()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#study').hidden&&tab=='today')home()});
 home();

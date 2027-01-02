@@ -68,10 +68,6 @@ label{display:block;margin:12px 0 4px;font-weight:500}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;flex:none}
 .two button{min-height:60px;font-size:18px;font-weight:700}
 .no{border:2px solid var(--maint);color:var(--maint)}.yes{background:var(--ink);color:var(--bg)}
-.opts{display:grid;gap:10px;margin-top:14px}
-.opts button{border:1.5px solid var(--line);text-align:left;padding:12px 14px;min-height:56px;line-height:1.35}
-.opts .right{border-color:var(--main);background:var(--main);color:#fff;font-weight:700}.opts .wrong{color:var(--sub);text-decoration:line-through}
-.quiz{padding:24px 0 10px;text-align:center}.quiz .w{font-size:clamp(26px,9vw,42px)}
 .deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:20px;min-height:0;scrollbar-width:none}
 .deck::-webkit-scrollbar{display:none}
 .deck .card{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
@@ -933,8 +929,8 @@ const WORDS = [
 ["l26", "turn down", "거절하다", ""],
 ["l27", "payroll", "급여", "[ˈpeɪroʊl]"],
 ["l28", "without question", "의심할 여지 없이, 틀림없이", ""],
-["l29", "law", "법 (발음: 러)", "[lɔː]"],
-["l30", "It'll", "it will의 줄임말 (발음: 이릴)", "[ˈɪtl]"],
+["l29", "law", "법", "[lɔː] 러"],
+["l30", "It'll", "it will의 줄임말", "[ˈɪtl] 이릴"],
 ["l31", "come over (to ~)", "(누구의 집에) 들르다", ""],
 ["l32", "buff (e.g. movie buff)", "마니아, ~광", ""],
 ["l33", "Would it be ~ ?", "~ 일까요?", ""],
@@ -997,7 +993,7 @@ const WORDS = [
 ["l90", "deplete", "고갈시키다 / 대폭 감소시키다", "[dɪˈpliːt]"],
 ["l91", "lifelong", "일생의", ""],
 ["l92", "let alone ~", "~는 커녕", ""],
-["l93", "status", "신분, 지위 (스테러스)", "[ˈsteɪtəs]"],
+["l93", "status", "신분, 지위", "[ˈsteɪtəs] 스테러스"],
 ["l94", "regional", "지역의 (reasonal이라는 단어는 없으니, 이 발음은 이거다!)", "[ˈriːdʒənl]"],
 ["l95", "make use of", "~을 이용하다 / ~로 덕보다", ""],
 ["l96", "makes her(its) way", "나아가다, 이동하다", ""],
@@ -1068,11 +1064,11 @@ const WORDS = [
 ["l161", "tone", "어조 / 분위기", ""],
 ["l162", "supposedly", "아마도, 짐작컨대", ""],
 ["l163", "as it is", "(문장 끝에서) 이미 / (문장 맨 앞에서) 실제로는", ""],
-["l164", "due to", "~ 때문에 (발음: 두루..)", ""],
+["l164", "due to", "~ 때문에", "두루.."],
 ["l165", "legion", "군단, 부대 / 많은 사람들", "[liːdʒən]"],
 ["l166", "spear", "창 / 찌르다", ""],
-["l167", "lottery", "복권 (라뤄리)", "[lɑːtəri]"],
-["l168", "plenty", "많음, 풍부함 (발음: 플래니, plan X)", ""],
+["l167", "lottery", "복권", "[lɑːtəri] 라뤄리"],
+["l168", "plenty", "많음, 풍부함", "플래니 (plan X)"],
 ["l169", "resourceful", "지략 있는 / 임기응변을 잘하는 (You’ll have to be resourceful. 있는 자원을 잘 활용해야겠네)", "[rɪsɔːrsfl]"],
 ["l170", "kneel", "무릎을 꿇다", "[niːl]"],
 ["l171", "knee", "무릎", "[niː]"],
@@ -1081,7 +1077,7 @@ const WORDS = [
 ["l174", "grow on + 사람", "~이 마음에 들게 되다", ""],
 ["l175", "pull an all-nighter", "밤샘 작업(공부)을 하다.", ""],
 ["l176", "much-needed", "매우 필요한", ""],
-["l177", "weigh (weighing 웨잉)", "무게를 재다 / 신중히 따져보다", ""],
+["l177", "weigh", "무게를 재다 / 신중히 따져보다", "weighing 웨잉"],
 ["l178", "intestine", "장, 창자", "[ɪnˈtestɪn]"],
 ["l179", "gut", "장, 소화관", "[ɡʌt]"],
 ["l180", "indulge", "(특히 좋지 않다고 여겨지는 것을) 마음껏 하다 / 탐닉하다", ""],
@@ -1108,16 +1104,16 @@ const WORDS = [
 ["l201", "put off", "(일정·일 등을) 연기하다, 미루다", ""],
 ["l202", "the holidays", "연휴 기간, 명절·휴가철", ""],
 ["l203", "for a change", "기분 전환으로, 간만에, 여느 때와 달리", ""],
-["l204", "caterer", "출장 요리 업체 (발음: 케이러러)", ""],
+["l204", "caterer", "출장 요리 업체", "케이러러"],
 ["l205", "fiber", "섬유, 식이섬유", "[fáibər]"],
-["l206", "fatty acid", "지방산 (발음: 페리 애시드)", ""],
+["l206", "fatty acid", "지방산", "페리 애시드"],
 ["l207", "microorganism", "미생물", ""],
 ["l208", "inflammatory", "염증을 일으키는, 염증의", "[ɪnˈflæmətɔːri]"],
 ["l209", "eat out", "외식하다", ""],
 ["l210", "make the best of situation", "주어진 상황에서 최선을 다하다", ""],
-["l211", "diverse", "다양한 (다이벌스 영국식, 디벌스 미국식)", ""],
+["l211", "diverse", "다양한", "다이벌스(영국식), 디벌스(미국식)"],
 ["l212", "outline", "~을 윤곽을 그리다, 개요를 말하다", ""],
-["l213", "sought-after", "인기 있는, 사람들이 많이 찾는 (발음: 섯)", ""],
+["l213", "sought-after", "인기 있는, 사람들이 많이 찾는", "섯"],
 ["l214", "must-have", "필수적인 / 필수품", ""],
 ["l215", "with open arms", "두 팔 벌려, 매우 환영하며", ""],
 ["l216", "marked-up", "가격이 인상된", ""],
@@ -1215,13 +1211,13 @@ const WORDS = [
 ["l308", "arrange for", "마련하다, 주선하다", ""],
 ["l309", "objection", "반대, 이의", "[əbˈdʒekʃn]"],
 ["l310", "anticipate", "예상하다, 기대하다", "[ænˈtɪsɪpeɪt]"],
-["l311", "strive", "노력하다, 분투하다 (st 짧게. 드라이브 x)", "[straɪv]"],
+["l311", "strive", "노력하다, 분투하다", "[straɪv] (st 짧게. 드라이브 x)"],
 ["l312", "autumn", "가을", "[ɔːˈtʌm / 어럼]"]
 ];
 </script>
 <script>
 {
-const PARTS={v:'어휘',r:'독해',l:'청해'}, KEY='teps-voca-v1', GAP=[7,14,30];
+const PARTS={v:'어휘',r:'독해',l:'청해'}, KEY='teps-voca-v1';
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1229,7 +1225,7 @@ const today=()=>fmt(new Date());
 const plus=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()+n);return fmt(d)};
 const nice=s=>{const [y,m,d]=s.split('-').map(Number);return `${m}월 ${d}일 (${'일월화수목금토'[new Date(y,m-1,d).getDay()]})`};
 
-/* 기록: w={번호:[1 외우는 중|2 아는 단어, 단계, 다음 날짜]}, d={날짜:{파트:{q:[],a:{}}}}, own=직접 추가한 단어 */
+/* 기록: w={번호:[1 외우는 중|2 아는 단어(다시 안 나옴), 단계, 다음 날짜]}, d={날짜:{파트:{q:[],a:{}}}}, own=직접 추가한 단어 */
 const blank=()=>({w:{},d:{},own:[],n:0,limit:100});
 const valid=o=>o&&typeof o=='object'&&o.w&&o.d&&Array.isArray(o.own);
 let S=blank(),saveOK=true;
@@ -1245,17 +1241,17 @@ const partOf=id=>id[0]=='u'?by[id][4]:id[0];
 index();boost();
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
 
-/* 오늘 분량: 외우는 중 → 7일 퀴즈 → 새 단어 순서로 채움 */
+/* 오늘 분량: 외우는 중 → 새 단어 순서로 채움. 아는 단어는 다시 넣지 않음 */
 function day(p){
   const t=today(), D=S.d[t]??={}, x=D[p]??={q:[],a:{}};
   x.q=x.q.filter(id=>by[id]);
-  const done=x.q.filter(id=>id in x.a); let wait=x.q.filter(id=>!(id in x.a));
+  const done=x.q.filter(id=>id in x.a); let wait=x.q.filter(id=>!(id in x.a)&&S.w[id]?.[0]!=2);
   const room=Math.max(0,S.limit-done.length);
   if(wait.length>room)wait=wait.slice(0,room);
   else if(wait.length<room){
     const has=new Set(x.q), c=all.filter(a=>partOf(a[0])==p&&!has.has(a[0])).map(a=>a[0]);
     const due=s=>c.filter(i=>S.w[i]?.[0]==s&&S.w[i][2]<=t).sort((a,b)=>S.w[a][2]<S.w[b][2]?-1:S.w[a][2]>S.w[b][2]?1:0);
-    const add=due(1).concat(due(2)).slice(0,room-wait.length);
+    const add=due(1).slice(0,room-wait.length);
     const fresh=c.filter(i=>!S.w[i]).slice(0,room-wait.length-add.length);
     wait=wait.concat(shuffle(add),shuffle(fresh));
   }
@@ -1267,9 +1263,7 @@ function tidy(){const t=today();for(const k in S.d)if(k<t)for(const p in S.d[k])
 const unk=(k,p)=>{const x=S.d[k]?.[p];return !x?[]:(x.u||x.q.filter(i=>x.a[i]===0)).filter(i=>by[i])};
 function next(w,ok){
   if(!ok)return[1,0,plus(1)];
-  if(!w)return[2,0,plus(7)];
-  if(w[0]==1)return w[1]>=1?[2,0,plus(7)]:[1,w[1]+1,plus(1)];
-  const s=Math.min(w[1]+1,2);return[2,s,plus(GAP[s])];
+  return[2,0,today()];
 }
 
 /* ---------- 탭 화면 ---------- */
@@ -1289,7 +1283,7 @@ function vToday(){
     return `<section class="part"><div><strong>${nm}</strong><span class="n">${a} / ${n}</span></div>
     <div class="bar" aria-hidden="true"><i style="width:${n?a/n*100:0}%"></i></div>
     <div class="s">전체 ${ws.length}개 중 아는 단어 ${k}, 외우는 중 ${l}</div>
-    <div class="row">${!n?'<span class="s">오늘 볼 단어가 없어요.</span>':a<n?`<button class="p" data-go="${p}">${a?'이어서 체크':'체크 시작'}</button>`:'<button class="g" disabled>오늘 체크 끝</button>'}
+    <div class="row">${k==ws.length?`<button class="p" data-again="${p}">${nm} 한 바퀴 끝! 처음부터 다시</button>`:!n?'<span class="s">오늘 볼 단어가 없어요.</span>':a<n?`<button class="p" data-go="${p}">${a?'이어서 체크':'체크 시작'}</button>`:'<button class="g" disabled>오늘 체크 끝</button>'}
     ${u?`<button class="g" data-deck="${today()}|${p}">몰라요 ${u}개 외우기</button>`:''}</div></section>`}).join('');
   save();
   /* 제목: 지금 하는 파트의 개수. 끝나면 다음 파트로 */
@@ -1302,7 +1296,7 @@ function vBook(){
   ${ds.map(([k,n])=>`<button class="day" data-deck="${k}|${hp}"><span>${k==today()?'오늘, ':''}${nice(k)}</span><b>${n}개</b></button>`).join('')||'<p>아직 비어 있어요. 체크할 때 "몰라요"를 누른 단어가 여기에 모여요.</p>'}</div>`;
 }
 function vList(){return `<header><h1>전체 단어</h1><p>${all.length}개</p></header><div class="pad"><label for="find">단어나 뜻 찾기</label><input type="search" id="find" value="${esc(find)}" autocapitalize="off" autocomplete="off">${seg('fp',fp)}<div id="rows"></div></div>`}
-const stat=id=>{const w=S.w[id];return !w?'새 단어':w[0]==1?`외우는 중 ${Math.min(w[1],1)}/2일`:`아는 단어, ${+w[2].slice(5,7)}/${+w[2].slice(8)} 퀴즈`};
+const stat=id=>{const w=S.w[id];return !w?'새 단어':w[0]==1?'외우는 중':'아는 단어'};
 function rows(){
   const f=find.trim().toLowerCase(),r=all.filter(x=>(fp=='all'||partOf(x[0])==fp)&&(!f||(x[1]+' '+x[2]).toLowerCase().includes(f)));
   $('#rows').innerHTML=r.slice(0,more).map(x=>li(x,stat(x[0])+(x[0][0]=='u'?', 직접 추가':''))).join('')+(r.length>more?`<button class="g" id="more" style="width:100%;margin-top:14px">더 보기 (${r.length-more}개 남음)</button>`:r.length?'':'<p>찾는 단어가 없어요.</p>');
@@ -1321,14 +1315,14 @@ function vSet(){return `<header><h1>설정</h1></header><div class="pad">
   <button class="g" id="restore" style="width:100%;margin-top:8px">이 코드로 되돌리기</button>
   <h2>처음부터 다시 하기</h2><p class="s">체크 기록과 날짜별 단어장을 모두 지워요. 직접 추가한 단어는 남아요.</p>
   <button class="no" id="reset" style="width:100%">학습 기록 초기화</button>
-  <h2>앱 버전</h2><p class="s">지금 버전: 270102_1239</p><button class="g" id="update" style="width:100%">새 버전 불러오기</button></div>`}
+  <h2>앱 버전</h2><p class="s">지금 버전: 270102_1321</p><button class="g" id="update" style="width:100%">새 버전 불러오기</button></div>`}
 
 /* ---------- 1세트: 체크 ---------- */
 let cur=null,started='';
 const mean=m=>m.split(/ \/ /).map(s=>`<span>${esc(s)}</span>`).join('');
 const card=x=>`<div class="q"><div class="w ${x[1].length>16?'long':''}">${esc(x[1])}</div>${x[3]?`<div class="ipa">${esc(x[3])}</div>`:''}</div><button class="sheet on" data-sheet aria-label="뜻 보기"><span class="m">${mean(x[2])}</span></button>`;
 function openCheck(p){cur=p;S.lp=p;started=today();$('#study').hidden=false;check()}
-function close(){cur=null;$('#study').hidden=true;$('#study').innerHTML='';home()}
+function close(){const d=$('#deck');if(d&&dk){clearTimeout(pt);keep(Math.min(at(d),dk.ids.length-1))}dk=null;cur=null;$('#study').hidden=true;$('#study').innerHTML='';home()}
 const top=(mid,right='')=>`<div class="top"><button data-close>닫기</button><b>${mid}</b>${right||'<span style="width:60px"></span>'}</div>`;
 function check(){
   if(started!=today()){toast('날짜가 바뀌어 오늘 분량을 새로 열었어요.');started=today();tidy()}
@@ -1337,30 +1331,26 @@ function check(){
   if(!id){const u=unk(today(),cur).length;
     el.innerHTML=top(PARTS[cur],undo)+`<div class="body"><div class="end"><p>${PARTS[cur]} ${a}개를 다 체크했어요.</p><b>${u}</b><p>몰라요를 누른 단어</p></div><div class="two" style="${u?'':'grid-template-columns:1fr'}">${u?`<button class="p" data-deck="${today()}|${cur}">몰라요만 외우기</button>`:''}<button class="g" data-close>처음으로</button></div></div>`;return}
   const w=by[id],head=top(`${PARTS[cur]} ${a+1} / ${x.q.length}`,undo);
-  if(S.w[id]?.[0]==2){const o=options(w);
-    el.innerHTML=head+`<div class="body"><div class="quiz"><div class="s">${GAP[S.w[id][1]]}일 만에 다시 보는 퀴즈</div><div class="w">${esc(w[1])}</div>${w[3]?`<div class="ipa">${esc(w[3])}</div>`:''}</div><div class="opts">${o.map(z=>`<button data-opt="${z[0]}">${esc(z[2])}</button>`).join('')}<button data-opt="" style="text-align:center">모르겠어요</button></div></div>`;
-    el.dataset.id=id;return}
-  el.innerHTML=head+`<div class="body"><div class="card">${card(w)}</div><div class="two"><button class="no" data-ans="0">몰라요</button><button class="yes" data-ans="1">알아요</button></div></div>`;el.dataset.id=id;
-}
-function options(w){
-  const toks=m=>m.replace(/\([^)]*\)|[a-z]+\)|[~=]/g,'').split(/[,/·]/).map(s=>s.trim()).filter(Boolean),mine=new Set(toks(w[2]));
-  const last=m=>(toks(m)[0]||m).slice(-1),c=shuffle(all.filter(z=>z[0]!=w[0]&&z[1]!=w[1]&&!toks(z[2]).some(t=>mine.has(t))&&z[2].length<45));
-  const out=[],seen=new Set();
-  for(const pass of[z=>last(z[2])==last(w[2])&&partOf(z[0])==partOf(w[0]),z=>last(z[2])==last(w[2]),()=>true])for(const z of c)if(out.length<3&&!seen.has(z[2])&&pass(z)){out.push(z);seen.add(z[2])}
-  return shuffle(out.concat([w]));
+  el.innerHTML=head+`<div class="body"><div class="card">${card(w)}</div><div class="two"><button class="yes" data-ans="1">알아요</button><button class="no" data-ans="0">몰라요</button></div></div>`;el.dataset.id=id;
 }
 function answer(ok){const id=$('#study').dataset.id,t=started,x=S.d[t][cur];if(id in x.a)return;(x.h??=[]).push([id,S.w[id]?S.w[id].slice():null]);S.w[id]=next(S.w[id],ok);x.a[id]=ok?1:0;save()}
 /* 이전 단어로: 체크를 취소하고 그 단어를 다시 보여줌. 앱을 닫았다 열어도 그날 안에는 가능 */
 function undo(){const x=S.d[started]?.[cur];if(!x?.a)return check();let h;do h=x.h?.pop();while(h&&!by[h[0]]);if(!h)return check();delete x.a[h[0]];if(h[1])S.w[h[0]]=h[1];else delete S.w[h[0]];x.q=x.q.filter(i=>i!=h[0]);const n=x.q.filter(i=>i in x.a).length;x.q.splice(n,0,h[0]);save();check()}
 
 /* ---------- 2세트: 몰라요만 넘기며 외우기 ---------- */
-let dk=null;
-function openDeck(k,p){const ids=(p=='all'?Object.keys(PARTS):[p]).flatMap(q=>unk(k,q));dk={ids,title:nice(k).replace(/ \(.*/,'')+(p=='all'?'':' '+PARTS[p]),mode:dk?.mode||'card'};cur=null;$('#study').hidden=false;deck()}
-function deck(){
-  const c=dk.mode=='card';
-  $('#study').innerHTML=top(dk.title,`<button data-mode>${c?'목록으로':'카드로'}</button>`)+`<div class="body">${c?`<div class="s" id="pos" style="text-align:center;padding-bottom:8px">1 / ${dk.ids.length}</div><div class="deck" id="deck" tabindex="0" aria-label="단어 카드">${dk.ids.map(i=>`<div class="card">${card(by[i])}</div>`).join('')}</div><div class="two" style="grid-template-columns:1fr 1fr 1fr"><button class="g" data-step="-1">이전</button><button class="g" data-mix>섞기</button><button class="p" data-step="1">다음</button></div>`
-  :`<div style="flex:1;overflow-y:auto">${dk.ids.map(i=>li(by[i])).join('')}</div><div class="two"><button class="g" data-mix>섞기</button><button class="p" data-hide>모두 가리기</button></div>`}</div>`;
-  const d=$('#deck');d?.addEventListener('scroll',()=>{$('#pos').textContent=`${at(d)+1} / ${dk.ids.length}`},{passive:true});
+/* S.pos={"날짜|파트":{o:[순서],i:보던 단어}} : 닫았다 열어도 섞은 순서와 위치를 이어감 */
+let dk=null,pt;
+function openDeck(k,p){
+  const key=k+'|'+p,ids=(p=='all'?Object.keys(PARTS):[p]).flatMap(q=>unk(k,q)),old=S.pos?.[key],has=new Set(ids);
+  const o=(old?.o||[]).filter(i=>has.has(i)),seen=new Set(o);
+  dk={key,ids:o.concat(ids.filter(i=>!seen.has(i))),title:nice(k).replace(/ \(.*/,'')+(p=='all'?'':' '+PARTS[p])};
+  cur=null;$('#study').hidden=false;deck(Math.max(0,dk.ids.indexOf(old?.i)))}
+function keep(i){if(!dk)return;const P=S.pos||{};delete P[dk.key];P[dk.key]={o:dk.ids,i:dk.ids[i]};
+  for(const k of Object.keys(P).slice(0,-20))delete P[k];S.pos=P;save()}
+function deck(i=0){
+  $('#study').innerHTML=top(dk.title,'<button data-mix>섞기</button>')+`<div class="body"><div class="s" id="pos" style="text-align:center;padding-bottom:8px">${i+1} / ${dk.ids.length}</div><div class="deck" id="deck" tabindex="0" aria-label="단어 카드">${dk.ids.map(i=>`<div class="card">${card(by[i])}</div>`).join('')}</div><div class="two"><button class="g" data-step="-1">이전</button><button class="p" data-step="1">다음</button></div></div>`;
+  const d=$('#deck');d.scrollLeft=i*(d.clientWidth+20);
+  d.addEventListener('scroll',()=>{const n=Math.min(at(d),dk.ids.length-1);$('#pos').textContent=`${n+1} / ${dk.ids.length}`;clearTimeout(pt);pt=setTimeout(()=>{if(d.isConnected)keep(n)},250)},{passive:true});
 }
 const at=d=>Math.round(d.scrollLeft/(d.clientWidth+20));
 function step(n){const d=$('#deck'),i=at(d)+n;
@@ -1374,16 +1364,13 @@ document.addEventListener('click',e=>{
   else if(d.go)openCheck(d.go);
   else if(d.deck)openDeck(...d.deck.split('|'));
   else if('close'in d)close();
+  /* 한 바퀴 끝난 파트만 새 단어로 되돌림. 날짜별 단어장은 남김 */
+  else if(d.again){if(!('sure'in d)){d.sure='';b.textContent='한 번 더 누르면 처음부터 시작해요';return}
+    for(const x of all)if(partOf(x[0])==d.again)delete S.w[x[0]];if(S.d[today()])delete S.d[today()][d.again];boost();save();home()}
   else if('undo'in d)undo();
   else if('sheet'in d||'peek'in d)b.classList.toggle('on');
   else if(d.ans){answer(d.ans=='1');check()}
-  else if('opt'in d){const id=$('#study').dataset.id;if(d.opt!==''&&$('#study .next'))return;const ok=d.opt==id;answer(ok);
-    document.querySelectorAll('[data-opt]').forEach(o=>{o.disabled=true;if(o.dataset.opt==id)o.classList.add('right');else if(o==b)o.classList.add('wrong')});
-    b.closest('.body').insertAdjacentHTML('beforeend',`<div class="two" style="grid-template-columns:1fr"><button class="p next" data-next>${ok?'맞았어요, 다음':'다시 외울 단어로 옮겼어요, 다음'}</button></div>`);$('.next').scrollIntoView({block:'nearest'})}
-  else if('next'in d)check();
-  else if('mode'in d){dk.mode=dk.mode=='card'?'list':'card';deck()}
-  else if('mix'in d){shuffle(dk.ids);deck()}
-  else if('hide'in d)document.querySelectorAll('#study [data-peek]').forEach(x=>x.classList.add('on'));
+  else if('mix'in d){clearTimeout(pt);shuffle(dk.ids);deck();keep(0);toast('순서를 섞고 처음부터 시작해요.')}
   else if(d.step)step(+d.step);
   else if(d.hp){hp=d.hp;home()}
   else if(d.fp){fp=d.fp;more=60;home()}
@@ -1393,7 +1380,7 @@ document.addEventListener('click',e=>{
   else if(b.id=='copy'){const c=JSON.stringify(S);navigator.clipboard?.writeText(c).then(()=>toast('복사했어요. 메모 앱에 붙여 두세요.')).catch(()=>{$('#back').value=c;$('#back').select();toast('아래 칸의 코드를 직접 복사해 주세요.')})}
   else if(b.id=='update'){b.textContent='불러오는 중…';fetch(location.href,{cache:'reload'}).then(r=>{if(!r.ok)throw 0;location.reload()}).catch(()=>{b.textContent='새 버전 불러오기';toast('인터넷 연결을 확인하고 다시 눌러주세요.')})}
   else if(b.id=='reset'){if(!('sure'in d)){d.sure='';b.textContent='되살릴 수 없어요. 한 번 더 누르면 지워요';return}
-    S.w={};S.d={};for(const x of S.own)S.w[x[0]]=[1,0,today()];boost();save();home();toast('학습 기록을 초기화했어요.')}
+    S.w={};S.d={};S.pos={};for(const x of S.own)S.w[x[0]]=[1,0,today()];boost();save();home();toast('학습 기록을 초기화했어요.')}
   else if(b.id=='restore'){let o;try{o=JSON.parse($('#back').value)}catch(x){}
     if(!valid(o))return toast('백업 코드가 아니에요. 전체를 붙여넣었는지 확인해 주세요.');
     if(!('sure'in d)){d.sure='';b.textContent='지금 기록을 덮어써요. 한 번 더 누르면 되돌려요';return}

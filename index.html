@@ -1238,20 +1238,21 @@ const partOf=id=>id[0]=='u'?by[id][4]:id[0];
 index();boost();
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
 
+/* 하루 개수(S.limit)는 세 파트 합계 */
+const doneToday=()=>Object.values(S.d[today()]||{}).reduce((n,x)=>n+Object.keys(x.a||{}).length,0);
 /* 오늘 분량: 외우는 중 → 새 단어 순서로 채움. 아는 단어는 다시 넣지 않음 */
 function day(p){
   const t=today(), D=S.d[t]??={}, x=D[p]??={q:[],a:{}};
   x.q=x.q.filter(id=>by[id]);
-  const done=x.q.filter(id=>id in x.a); let wait=x.q.filter(id=>!(id in x.a)&&S.w[id]?.[0]!=2);
-  const room=Math.max(0,S.limit-done.length);
-  if(wait.length>room)wait=wait.slice(0,room);
-  else if(wait.length<room){
-    const has=new Set(x.q), c=all.filter(a=>partOf(a[0])==p&&!has.has(a[0])).map(a=>a[0]);
-    const due=s=>c.filter(i=>S.w[i]?.[0]==s&&S.w[i][2]<=t).sort((a,b)=>S.w[a][2]<S.w[b][2]?-1:S.w[a][2]>S.w[b][2]?1:0);
-    const add=due(1).slice(0,room-wait.length);
-    const fresh=c.filter(i=>!S.w[i]).slice(0,room-wait.length-add.length);
-    wait=wait.concat(shuffle(add),shuffle(fresh));
-  }
+  const done=x.q.filter(id=>id in x.a), room=Math.max(0,S.limit-doneToday());
+  const isDue=i=>S.w[i]?.[0]==1&&S.w[i][2]<=t;
+  const c=all.filter(a=>partOf(a[0])==p&&!(a[0] in x.a)).map(a=>a[0]), had=new Set(x.q);
+  const old=x.q.filter(id=>!(id in x.a)&&S.w[id]?.[0]!=2);
+  const due=old.filter(isDue).concat(shuffle(c.filter(i=>!had.has(i)&&isDue(i)))).slice(0,room);
+  /* 다른 파트에 복습할 단어가 있으면 그 자리는 새 단어로 채우지 않음 */
+  const other=Object.keys(S.w).filter(i=>by[i]&&partOf(i)!=p&&isDue(i)&&!(i in (D[partOf(i)]?.a||{}))).length;
+  const fresh=old.filter(i=>!S.w[i]).concat(shuffle(c.filter(i=>!had.has(i)&&!S.w[i]))).slice(0,Math.max(0,room-due.length-other));
+  const wait=due.concat(fresh);
   x.q=done.concat(wait);return x;
 }
 /* 지난 날은 몰라요 목록만 남겨 가볍게 */
@@ -1277,15 +1278,15 @@ function vToday(){
   const h=Object.entries(PARTS).map(([p,nm])=>{
     const x=day(p),n=x.q.length,a=x.q.filter(i=>i in x.a).length,u=unk(today(),p).length,m=u&&remain(today(),p);
     const ws=all.filter(w=>partOf(w[0])==p),k=ws.filter(w=>S.w[w[0]]?.[0]==2).length,l=ws.filter(w=>S.w[w[0]]?.[0]==1).length;
-    return `<section class="part"><div><strong>${nm}</strong><span class="n">${a} / ${n}</span></div>
-    <div class="bar" aria-hidden="true"><i style="width:${n?a/n*100:0}%"></i></div>
+    return `<section class="part"><div><strong>${nm}</strong><span class="n">${a}개</span></div>
+    <div class="bar" aria-hidden="true"><i style="width:${Math.min(100,a/S.limit*100)}%"></i></div>
     <div class="s">전체 ${ws.length}개 중 아는 단어 ${k}, 외우는 중 ${l}</div>
-    <div class="row">${k==ws.length?`<button class="p" data-again="${p}">${nm} 한 바퀴 끝! 처음부터 다시</button>`:!n?'<span class="s">오늘 볼 단어가 없어요.</span>':a<n?`<button class="p" data-go="${p}">${a?'이어서 체크':'체크 시작'}</button>`:'<button class="g" disabled>오늘 체크 끝</button>'}
+    <div class="row">${k==ws.length?`<button class="p" data-again="${p}">${nm} 한 바퀴 끝! 처음부터 다시</button>`:!n?`<span class="s">${doneToday()>=S.limit?'오늘 분량을 다 했어요.':'오늘 볼 단어가 없어요.'}</span>`:a<n?`<button class="p" data-go="${p}">${a?'이어서 체크':'체크 시작'}</button>`:'<button class="g" disabled>오늘 체크 끝</button>'}
     ${u?`<button class="g" data-deck="${today()}|${p}">${m?`몰라요 ${m}개 외우기`:`다 외웠어요, ${u}개 다시`}</button>`:''}</div></section>`}).join('');
   save();
-  /* 제목: 지금 하는 파트의 개수. 끝나면 다음 파트로 */
-  const left=Object.keys(PARTS).map(p=>[p,S.d[today()][p]]).filter(([,x])=>x.q.some(i=>!(i in x.a))),c=left.find(([p])=>p==S.lp)||left[0];
-  return `<header class="big"><h1>${c?`오늘 ${PARTS[c[0]]} ${c[1].q.filter(i=>i in c[1].a).length}/${c[1].q.length}개<br>학습했어요`:'오늘 목표를<br>다 했어요'}</h1></header><div class="pad">${h}</div>`;
+  /* 제목: 세 파트를 합친 개수 */
+  const done=doneToday(),left=Object.values(S.d[today()]).some(x=>x.q.some(i=>!(i in x.a)));
+  return `<header class="big"><h1>${done<S.limit&&left?`오늘 ${done}/${S.limit}개<br>학습했어요`:'오늘 목표를<br>다 했어요'}</h1></header><div class="pad">${h}</div>`;
 }
 function vBook(){
   const ds=Object.keys(S.d).sort().reverse().map(k=>[k,(hp=='all'?Object.keys(PARTS):[hp]).reduce((s,p)=>s+unk(k,p).length,0)]).filter(x=>x[1]);
@@ -1300,7 +1301,7 @@ function rows(){
 }
 const li=(x,s)=>`<div class="li"><div><div class="w">${esc(x[1])}</div>${x[3]?`<div class="ipa s">${esc(x[3])}</div>`:''}${s?`<div class="s">${s}</div>`:''}</div><button class="on" data-peek aria-label="뜻 보기"><span>${esc(x[2])}</span></button></div>`;
 function vSet(){return `<header><h1>설정</h1></header><div class="pad">
-  <h2>파트마다 하루에 볼 개수</h2><div class="seg">${[30,50,70,100].map(n=>`<button data-limit="${n}" aria-pressed="${n==S.limit}">${n}개</button>`).join('')}</div>
+  <h2>하루에 볼 개수 (세 파트 합계)</h2><div class="seg">${[30,50,70,100].map(n=>`<button data-limit="${n}" aria-pressed="${n==S.limit}">${n}개</button>`).join('')}</div>
   <h2>단어 추가</h2><form id="addf"><label for="aw">영어 단어</label><input type="text" id="aw" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" required>
   <label for="am">뜻</label><input type="text" id="am" autocomplete="off" required>
   <label for="ap">파트</label><select id="ap">${Object.entries(PARTS).map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}</select>
@@ -1312,7 +1313,7 @@ function vSet(){return `<header><h1>설정</h1></header><div class="pad">
   <button class="g" id="restore" style="width:100%;margin-top:8px">이 코드로 되돌리기</button>
   <h2>처음부터 다시 하기</h2><p class="s">체크 기록과 날짜별 단어장을 모두 지워요. 직접 추가한 단어는 남아요.</p>
   <button class="no" id="reset" style="width:100%">학습 기록 초기화</button>
-  <h2>앱 버전</h2><p class="s">지금 버전: 270102_1328</p><button class="g" id="update" style="width:100%">새 버전 불러오기</button></div>`}
+  <h2>앱 버전</h2><p class="s">지금 버전: 270102_1357</p><button class="g" id="update" style="width:100%">새 버전 불러오기</button></div>`}
 
 /* ---------- 1세트: 체크 ---------- */
 let cur=null,started='';
@@ -1397,7 +1398,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{e.preventDefault();const w=$('#aw').value.trim(),m=$('#am').value.trim(),p=$('#ap').value;if(!w||!m)return;
   const dup=all.find(x=>x[1].toLowerCase()==w.toLowerCase()&&partOf(x[0])==p);if(dup)return toast(`이미 있어요: ${dup[2]}`);
   const id='u'+(++S.n);S.own.push([id,w,m,'',p]);S.w[id]=[1,0,today()];index();
-  const x=S.d[today()]?.[p],i=x?x.q.findIndex(q=>!(q in x.a)):-1,full=x&&i<0&&x.q.length>=S.limit;if(x&&i>=0)x.q.splice(i,0,id);day(p);save();home();$('#ap').value=p;toast(full?'추가했어요. 내일 체크부터 나와요.':'추가했어요. 오늘 체크에 바로 나와요.')});
+  const x=S.d[today()]?.[p],i=x?x.q.findIndex(q=>!(q in x.a)):-1,full=doneToday()>=S.limit;if(x&&i>=0)x.q.splice(i,0,id);day(p);save();home();$('#ap').value=p;toast(full?'추가했어요. 내일 체크부터 나와요.':'추가했어요. 오늘 체크에 바로 나와요.')});
 document.addEventListener('input',e=>{if(e.target.id=='find'){find=e.target.value;more=60;rows()}});
 document.addEventListener('keydown',e=>{if($('#study').hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;
   if(e.key=='Escape')close()});
